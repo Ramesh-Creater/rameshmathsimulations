@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>எளிய கணிதக் கூடம் - Tamil Math PWA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;700;800&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Mukta Malar', 'Fredoka', cursive, sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .smartboard-mode {
+            font-size: 1.25rem;
+        }
+        .glow-gold {
+            box-shadow: 0 0 20px #f59e0b;
+            animation: glowPulse 1.2s infinite alternate;
+        }
+        @keyframes glowPulse {
+            from { transform: scale(1); box-shadow: 0 0 10px #f59e0b; }
+            to { transform: scale(1.08); box-shadow: 0 0 25px #d97706; }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-card {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        ::-webkit-scrollbar { height: 10px; width: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-amber-50/40 min-h-screen text-slate-800 flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-700 text-white shadow-xl sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-3 py-2 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl animate-bounce">🐸</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-wide leading-none">எளிய கணிதப் பூங்கா</h1>
+                    <p class="text-[11px] text-emerald-100 hidden sm:block">பெருக்கல், மீ.சி.ம & மீ.பெ.வ (HCF) விளையாட்டு வழிகாட்டி</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleTeacherMode()" id="teacherBtn" class="bg-emerald-800/60 hover:bg-emerald-800 text-emerald-100 px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1 border border-emerald-400/30 transition">
+                    <span id="teacherIcon">👨‍🏫</span> <span id="teacherText">பெரிய எழுத்து</span>
+                </button>
+                <button id="pwaBtn" onclick="installPWA()" class="hidden bg-amber-400 text-slate-900 font-extrabold text-xs px-3 py-1.5 rounded-xl shadow-lg animate-pulse">
+                    📲 செயலி நிறுவ
+                </button>
+            </div>
+        </div>
+
+        <nav class="bg-slate-900/30 px-2 py-1.5 flex justify-center overflow-x-auto gap-2 border-t border-white/10">
+            <button onclick="switchTab('tab-mult')" id="btn-tab-mult" class="nav-btn bg-white text-emerald-900 px-3.5 py-2 rounded-2xl font-black text-xs md:text-sm shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
+                <span>🐸</span> <span>1. மெதுவான தாவல் (பெருக்கல்)</span>
+            </button>
+            <button onclick="switchTab('btn-lcm')" id="btn-tab-lcm" class="nav-btn text-white hover:bg-white/10 px-3.5 py-2 rounded-2xl font-black text-xs md:text-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                <span>🎯</span> <span>2. பொது மடங்குகள் & மீ.சி.ம (LCM)</span>
+            </button>
+            <button onclick="switchTab('btn-hcf')" id="btn-tab-hcf" class="nav-btn text-white hover:bg-white/10 px-3.5 py-2 rounded-2xl font-black text-xs md:text-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                <span>🔍</span> <span>3. வகுத்திகள் & மீ.பெ.வ (HCF)</span>
+            </button>
+            <button onclick="switchTab('btn-game')" id="btn-tab-game" class="nav-btn text-white hover:bg-white/10 px-3.5 py-2 rounded-2xl font-black text-xs md:text-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                <span>🏆</span> <span>4. பரிசு விளையாட்டு</span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="max-w-6xl mx-auto w-full p-2 md:p-4 flex-grow">
+
+        <!-- MODULE 1: MULTIPLICATION -->
+        <section id="sec-mult" class="tab-sec block space-y-4">
+            <div class="bg-white p-4 rounded-3xl shadow-lg border-2 border-emerald-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-around gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-700 text-sm md:text-base">ஒரு அடி தாவல்:</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="setMultStep(2)" id="step-btn-2" class="step-btn w-10 h-10 rounded-2xl font-black text-lg bg-emerald-600 text-white shadow-md">2</button>
+                            <button onclick="setMultStep(3)" id="step-btn-3" class="step-btn w-10 h-10 rounded-2xl font-black text-lg bg-slate-100 text-slate-700">3</button>
+                            <button onclick="setMultStep(4)" id="step-btn-4" class="step-btn w-10 h-10 rounded-2xl font-black text-lg bg-slate-100 text-slate-700">4</button>
+                            <button onclick="setMultStep(5)" id="step-btn-5" class="step-btn w-10 h-10 rounded-2xl font-black text-lg bg-slate-100 text-slate-700">5</button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-700 text-sm md:text-base">மொத்த தாவல்கள்:</span>
+                        <input type="range" id="multCountRange" min="1" max="10" value="5" oninput="onMultCountChange()" class="w-28 md:w-36 h-3 bg-emerald-100 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                        <span id="multCountVal" class="bg-emerald-700 text-white font-black text-lg px-3 py-0.5 rounded-xl shadow">5 முறை</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-700 text-xs md:text-sm">வேகம்:</span>
+                        <input type="range" id="multSpeedRange" min="300" max="1200" step="100" value="700" class="w-20 h-2 bg-slate-200 rounded accent-teal-600">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="playMultAnim()" id="multPlayBtn" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 text-white font-black text-base px-5 py-2 rounded-2xl shadow-md flex items-center gap-1.5">
+                        <span>▶️</span> <span>தொடங்கு</span>
+                    </button>
+                    <button onclick="pauseMultAnim()" class="bg-amber-500 hover:bg-amber-600 text-white font-black text-base px-4 py-2 rounded-2xl shadow-md flex items-center gap-1.5">
+                        <span>⏸️</span> <span>நிறுத்து</span>
+                    </button>
+                    <button onclick="stepMultAnim()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base px-4 py-2 rounded-2xl shadow-md flex items-center gap-1.5">
+                        <span>⏭️</span> <span>ஒரு அடி தாவுக</span>
+                    </button>
+                    <button onclick="resetMultAnim()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base px-4 py-2 rounded-2xl flex items-center gap-1.5">
+                        <span>🔄</span> <span>மீண்டும்</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-3xl shadow-lg border-2 border-emerald-100 space-y-4 text-center">
+                <div class="flex justify-between items-center px-2">
+                    <p class="text-xs md:text-sm font-bold text-slate-600" id="multStatusText">
+                        தவளை <span class="text-emerald-600 font-extrabold text-base" id="lblStep">2</span> எண்கள் வீதம் மெதுவாக தாவுகிறது!
+                    </p>
+                    <span id="multEquationBadge" class="bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-xl font-black text-base md:text-xl shadow-sm">
+                        2 × 5 = 10
+                    </span>
+                </div>
+
+                <div class="bg-gradient-to-b from-sky-100 to-emerald-50 rounded-2xl p-2 border border-sky-200 overflow-x-auto shadow-inner">
+                    <canvas id="frogCanvas" class="w-full h-52 rounded-xl block min-w-[600px]"></canvas>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-emerald-900 font-bold text-xs md:text-sm flex items-center justify-center gap-2">
+                        <span>💡 தொடர் கூட்டல்:</span>
+                        <span id="multAddSeries">2 + 2 + 2 + 2 + 2 = 10</span>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-amber-900 font-bold text-xs md:text-sm flex flex-col items-center justify-center">
+                        <span class="mb-1">🔴 புள்ளிகள் அணி (Visual Dot Array):</span>
+                        <div id="dotArrayGrid" class="flex flex-col gap-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: LCM -->
+        <section id="sec-lcm" class="tab-sec hidden space-y-4">
+            <div class="bg-white p-4 rounded-3xl shadow-lg border-2 border-indigo-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-around gap-3">
+                    <div class="flex items-center gap-2 bg-emerald-50 p-2 rounded-2xl border border-emerald-200">
+                        <span class="text-2xl">🐸</span>
+                        <span class="font-bold text-emerald-900 text-xs md:text-sm">பச்சைத் தவளை (அடி):</span>
+                        <select id="lcmStep1" onchange="resetLCM()" class="bg-emerald-600 text-white font-black text-base px-3 py-1 rounded-xl outline-none shadow">
+                            <option value="3" selected>3 எண்கள்</option>
+                            <option value="2">2 எண்கள்</option>
+                            <option value="4">4 எண்கள்</option>
+                            <option value="5">5 எண்கள்</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-pink-50 p-2 rounded-2xl border border-pink-200">
+                        <span class="text-2xl">🐸</span>
+                        <span class="font-bold text-pink-900 text-xs md:text-sm">சிவப்புத் தவளை (அடி):</span>
+                        <select id="lcmStep2" onchange="resetLCM()" class="bg-pink-600 text-white font-black text-base px-3 py-1 rounded-xl outline-none shadow">
+                            <option value="4" selected>4 எண்கள்</option>
+                            <option value="3">3 எண்கள்</option>
+                            <option value="5">5 எண்கள்</option>
+                            <option value="6">6 எண்கள்</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-700 text-xs md:text-sm">வேகம்:</span>
+                        <input type="range" id="lcmSpeedRange" min="300" max="1500" step="100" value="800" class="w-20 h-2 bg-slate-200 rounded accent-indigo-600">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="startLCMRace()" id="lcmStartBtn" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 text-white font-black text-base px-6 py-2 rounded-2xl shadow-md flex items-center gap-1.5">
+                        <span>▶</span> <span>தாவத் தொடங்கு</span>
+                    </button>
+                    <button onclick="pauseLCMRace()" class="bg-amber-500 hover:bg-amber-600 text-white font-black text-base px-4 py-2 rounded-2xl shadow-md flex items-center gap-1.5">
+                        <span>⏸️</span> <span>நிறுத்து</span>
+                    </button>
+                    <button onclick="stepLCMRace()" class="bg-teal-600 hover:bg-teal-700 text-white font-black text-base px-4 py-2 rounded-2xl shadow-md flex items-center gap-1.5">
+                        <span>⏭</span> <span>அடுத்த தாவல்</span>
+                    </button>
+                    <button onclick="resetLCM()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base px-4 py-2 rounded-2xl flex items-center gap-1.5">
+                        <span>🔄</span> <span>மீண்டும்</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-3xl shadow-lg border-2 border-indigo-100 space-y-4">
+                <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white p-3.5 rounded-2xl shadow flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <p class="text-xs text-indigo-200 font-bold">கற்றல் வழிகாட்டி:</p>
+                        <p class="text-xs md:text-sm font-semibold" id="lcmInstructionText">
+                            இரு தவளைகளும் மெதுவாகத் தாவுகின்றன. அவை சந்திக்கும் எண்களைக் கவனியுங்கள்!
+                        </p>
+                    </div>
+                    <div id="lcmFinalBadge" class="bg-amber-400 text-slate-950 font-black text-sm md:text-base px-3.5 py-1.5 rounded-xl shadow hidden">
+                        மீச்சிறு பொது மடங்கு (LCM) = 12 ⭐
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 rounded-2xl p-2 border border-slate-800 shadow-inner overflow-x-auto relative">
+                    <canvas id="lcmCanvas" class="w-full h-60 rounded-xl block min-w-[750px]"></canvas>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                        <p class="font-bold text-emerald-900 text-xs md:text-sm mb-1">🐸 பச்சைத் தவளைத் தொடர் (மடங்குகள்):</p>
+                        <div id="lcmPills1" class="flex flex-wrap gap-1 min-h-[28px]"></div>
+                    </div>
+                    <div class="bg-pink-50 p-3 rounded-2xl border border-pink-200">
+                        <p class="font-bold text-pink-900 text-xs md:text-sm mb-1">🐸 சிவப்புத் தவளைத் தொடர் (மடங்குகள்):</p>
+                        <div id="lcmPills2" class="flex flex-wrap gap-1 min-h-[28px]"></div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-2xl border-2 border-amber-300">
+                        <p class="font-extrabold text-amber-950 text-xs md:text-sm mb-1">🎯 இருவரும் சேரும் பொது மடங்குகள்:</p>
+                        <div id="lcmCommonPills" class="flex flex-wrap gap-1 min-h-[28px]"></div>
+                    </div>
+                </div>
+
+                <div id="lcmComparisonBox" class="hidden bg-gradient-to-r from-amber-100 via-emerald-100 to-sky-100 p-4 rounded-2xl border-2 border-amber-300 text-slate-900 space-y-1 text-center">
+                    <p class="font-black text-sm md:text-base text-amber-950" id="lcmCommonSummaryText"></p>
+                    <p class="font-extrabold text-xs md:text-sm text-emerald-800" id="lcmSmallestSummaryText"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: HCF DISCOVERY MODULE -->
+        <section id="sec-hcf" class="tab-sec hidden space-y-4">
+            
+            <!-- Controls Card -->
+            <div class="bg-white p-4 rounded-3xl shadow-lg border-2 border-amber-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    
+                    <!-- Custom Input for Numbers -->
+                    <div class="flex flex-wrap items-center gap-2 bg-amber-50 p-2.5 rounded-2xl border border-amber-200">
+                        <span class="font-black text-amber-950 text-sm md:text-base">எண்களைத் தேர்ந்தெடுக்க:</span>
+                        <input type="number" id="hcfInput1" value="12" min="1" max="100" class="w-16 p-1.5 rounded-xl border-2 border-amber-400 font-extrabold text-center text-lg text-amber-900 shadow-inner">
+                        <span class="font-extrabold text-amber-800 text-lg">&</span>
+                        <input type="number" id="hcfInput2" value="18" min="1" max="100" class="w-16 p-1.5 rounded-xl border-2 border-amber-400 font-extrabold text-center text-lg text-amber-900 shadow-inner">
+                        <button onclick="calculateNewHCF()" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-sm px-4 py-2 rounded-xl shadow-md flex items-center gap-1 active:scale-95 transition">
+                            <span>🔍</span> <span>கண்டுபிடி!</span>
+                        </button>
+                    </div>
+
+                    <!-- Preset Quick Buttons -->
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold text-slate-500">எடுத்துக்காட்டுகள்:</span>
+                        <button onclick="setHcfPreset(12, 18)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs px-3 py-1.5 rounded-xl border border-amber-300">12 & 18</button>
+                        <button onclick="setHcfPreset(8, 12)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs px-3 py-1.5 rounded-xl border border-amber-300">8 & 12</button>
+                        <button onclick="setHcfPreset(15, 25)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs px-3 py-1.5 rounded-xl border border-amber-300">15 & 25</button>
+                        <button onclick="setHcfPreset(20, 30)" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs px-3 py-1.5 rounded-xl border border-amber-300">20 & 30</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Step-by-Step Discovery Board -->
+            <div class="bg-white p-4 md:p-6 rounded-3xl shadow-xl border-2 border-amber-200 space-y-6">
+                
+                <!-- Guided Info Banner -->
+                <div class="bg-gradient-to-r from-amber-900 via-amber-800 to-slate-900 text-white p-4 rounded-2xl shadow-md flex justify-between items-center gap-3">
+                    <div>
+                        <p class="text-xs text-amber-300 font-bold uppercase tracking-wider">மீப்பெரு பொது வகுத்தி (HCF / GCD):</p>
+                        <p id="hcfGuideBanner" class="text-sm md:text-base font-extrabold mt-0.5">
+                            படி 1: இரண்டு எண்களின் தனித்தனி வகுத்திகளைக் (காரணிகள்) கண்டுபிடிப்போம்!
+                        </p>
+                    </div>
+                    <button onclick="resetHcfModule()" class="bg-white/10 hover:bg-white/20 text-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl border border-amber-400/30">
+                        🔄 மீண்டும்
+                    </button>
+                </div>
+
+                <!-- STEP 1: INDIVIDUAL FACTORS CARDS -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center border-b border-amber-200 pb-2">
+                        <h3 class="font-extrabold text-amber-950 text-base md:text-lg flex items-center gap-2">
+                            <span class="bg-amber-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-black">1</span>
+                            <span>தனித்தனி எண்களின் வகுத்திகள் (காரணிகள்):</span>
+                        </h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Number 1 Card -->
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-2xl border-2 border-amber-200 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="font-black text-amber-900 text-base" id="hcfTitle1">எண் 12-ன் வகுத்திகள்:</span>
+                                <span class="text-xs bg-amber-200 text-amber-900 font-bold px-2.5 py-0.5 rounded-full" id="hcfCount1">0 வகுத்திகள்</span>
+                            </div>
+                            <p class="text-xs text-slate-600 font-medium">12-ஐ மீதியின்றி வகுக்கும் எண்கள்:</p>
+                            <div id="hcfCardsContainer1" class="flex flex-wrap gap-2 pt-1 min-h-[48px]"></div>
+                        </div>
+
+                        <!-- Number 2 Card -->
+                        <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-4 rounded-2xl border-2 border-indigo-200 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="font-black text-indigo-950 text-base" id="hcfTitle2">எண் 18-ன் வகுத்திகள்:</span>
+                                <span class="text-xs bg-indigo-200 text-indigo-900 font-bold px-2.5 py-0.5 rounded-full" id="hcfCount2">0 வகுத்திகள்</span>
+                            </div>
+                            <p class="text-xs text-slate-600 font-medium">18-ஐ மீதியின்றி வகுக்கும் எண்கள்:</p>
+                            <div id="hcfCardsContainer2" class="flex flex-wrap gap-2 pt-1 min-h-[48px]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: COMMON FACTORS SECTION -->
+                <div class="space-y-3 pt-2">
+                    <div class="flex flex-wrap justify-between items-center border-b border-emerald-200 pb-2 gap-2">
+                        <h3 class="font-extrabold text-emerald-950 text-base md:text-lg flex items-center gap-2">
+                            <span class="bg-emerald-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-black">2</span>
+                            <span>பொதுவான வகுத்திகள் (Common Factors):</span>
+                        </h3>
+                        
+                        <button id="btnRevealCommon" onclick="revealCommonFactors()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs md:text-sm px-4 py-2 rounded-xl shadow-md flex items-center gap-1.5 active:scale-95 transition">
+                            <span>✨</span> <span>பொது வகுத்திகளைக் கண்டுபிடி!</span>
+                        </button>
+                    </div>
+
+                    <div id="commonFactorsBox" class="bg-emerald-50/80 p-4 rounded-2xl border-2 border-emerald-300 space-y-2 transition-all">
+                        <p class="text-xs md:text-sm font-bold text-emerald-900" id="commonFactorsSubtitle">
+                            மேலே உள்ள இரண்டு எண்களுக்கும் பொதுவான வகுத்திகள்:
+                        </p>
+                        <div id="commonFactorsList" class="flex flex-wrap gap-2.5 min-h-[44px] items-center">
+                            <span class="text-slate-400 italic text-xs">பொது வகுத்திகளைக் காண பொத்தானைக் சொடுக்குக...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: HIGHEST COMMON FACTOR (HCF) - CELEBRATION -->
+                <div class="space-y-3 pt-2">
+                    <div class="flex flex-wrap justify-between items-center border-b border-amber-300 pb-2 gap-2">
+                        <h3 class="font-extrabold text-amber-950 text-base md:text-lg flex items-center gap-2">
+                            <span class="bg-amber-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-black">3</span>
+                            <span>மீப்பெரு பொது வகுத்தி (HCF):</span>
+                        </h3>
+
+                        <button id="btnRevealHCF" onclick="revealFinalHCF()" disabled class="opacity-50 cursor-not-allowed bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white font-black text-xs md:text-sm px-5 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 transition">
+                            <span>🏆</span> <span>மிகப் பெரிய மீ.பெ.வ (HCF) எது?</span>
+                        </button>
+                    </div>
+
+                    <div id="hcfCelebrationCard" class="hidden bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 p-6 rounded-3xl border-4 border-amber-300 text-white text-center space-y-3 shadow-xl transform transition-all duration-500 scale-95 opacity-0">
+                        <div class="inline-flex items-center justify-center bg-white text-amber-950 font-black text-2xl md:text-3xl px-8 py-3 rounded-2xl shadow-2xl border-2 border-amber-200 gap-2 glow-gold">
+                            <span>👑 மீ.பெ.வ (HCF) = </span>
+                            <span id="hcfValueDisplay" class="text-orange-600 text-3xl md:text-4xl">6</span>
+                            <span>🍫🌸</span>
+                        </div>
+                        <p id="hcfExplanationText" class="font-extrabold text-sm md:text-base text-amber-50 max-w-xl mx-auto">
+                            பொது வகுத்திகளில் மிகப் பெரிய எண் 6 ஆகும்!
+                        </p>
+                        
+                        <div class="flex justify-center gap-3 pt-2">
+                            <button onclick="triggerChocolatesConfetti()" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-4 py-2 rounded-xl border border-white/40 flex items-center gap-1">
+                                <span>🍫</span> <span>சாக்லேட் மழை!</span>
+                            </button>
+                            <button onclick="triggerFlowersConfetti()" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs px-4 py-2 rounded-xl border border-white/40 flex items-center gap-1">
+                                <span>🌸</span> <span>பூக்கள் கொண்டாட்டம்!</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MODULE 4: REWARD QUIZ GAME -->
+        <section id="sec-game" class="tab-sec hidden space-y-4">
+            <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-purple-200 max-w-2xl mx-auto text-center space-y-4">
+                <div class="flex justify-between items-center bg-purple-50 p-3 rounded-2xl border border-purple-100">
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl">⭐</span>
+                        <div class="text-left">
+                            <p class="text-[10px] text-slate-500 font-bold">நட்சத்திரங்கள்</p>
+                            <p id="starCount" class="text-2xl font-black text-purple-700">0</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-3xl">🐸</span>
+                        <div class="text-left">
+                            <p class="text-[10px] text-slate-500 font-bold">தொடர் வெற்றி</p>
+                            <p id="streakCount" class="text-2xl font-black text-emerald-600">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white p-6 rounded-3xl shadow-lg space-y-2">
+                    <span class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full">கணிதச் சோதனை</span>
+                    <h2 id="quizQuestion" class="text-2xl md:text-3xl font-black">3 × 4 = ?</h2>
+                    <p id="quizHint" class="text-xs text-indigo-100">தவளை 3 அடி வீதம் 4 முறை தாவினால் எங்கு நிற்கும்?</p>
+                </div>
+
+                <div id="quizOptions" class="grid grid-cols-2 gap-3"></div>
+
+                <!-- Step-by-step Feedback Box for Correct/Wrong Answers -->
+                <div id="quizAlert" class="hidden text-left rounded-2xl p-4 transition-all space-y-2">
+                    <div id="quizAlertTitle" class="font-extrabold text-base flex items-center gap-2"></div>
+                    <div id="quizAlertReason" class="text-xs md:text-sm font-semibold space-y-1.5 leading-relaxed"></div>
+                    <div class="text-right pt-2">
+                        <button onclick="generateQuiz()" class="bg-purple-700 hover:bg-purple-800 text-white text-xs font-black px-4 py-2 rounded-xl shadow">
+                            அடுத்த வினா ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-3 px-4 text-center text-xs font-semibold border-t border-slate-800">
+        <p>தமிழ்நாடு அரசுத் தொடக்கப் பள்ளி மாணவர்களுக்கான எளிய கணிதச் செயலி | 100% ஆஃப்லைன் PWA</p>
+    </footer>
+
+    <script>
+        class MathAudio {
+            constructor() { this.ctx = null; }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            boing(pitchMultiplier = 1) {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(120 * pitchMultiplier, now);
+                osc.frequency.exponentialRampToValueAtTime(420 * pitchMultiplier, now + 0.12);
+                osc.frequency.exponentialRampToValueAtTime(200 * pitchMultiplier, now + 0.25);
+
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+            ding() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(900, now + 0.15);
+
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.25);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+            win() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+                    gain.gain.linearRampToValueAtTime(0.01, now + idx * 0.08 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.3);
+                });
+            }
+            wrong() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.2);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+        }
+        const snd = new MathAudio();
+
+        let isTeacherMode = false;
+        let deferredPrompt = null;
+
+        const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+        const lcm = (a, b) => (a * b) / gcd(a, b);
+
+        function switchTab(tabId) {
+            snd.boing(1.2);
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-emerald-900', 'shadow-md');
+                b.classList.add('text-white', 'hover:bg-white/10');
+            });
+            
+            let btnId = tabId.startsWith('btn-') ? tabId : 'btn-' + tabId;
+            const activeBtn = document.getElementById(btnId);
+            if(activeBtn) {
+                activeBtn.classList.add('bg-white', 'text-emerald-900', 'shadow-md');
+                activeBtn.classList.remove('text-white', 'hover:bg-white/10');
+            }
+
+            document.querySelectorAll('.tab-sec').forEach(s => s.classList.add('hidden'));
+
+            if (tabId.includes('mult')) {
+                document.getElementById('sec-mult').classList.remove('hidden');
+                drawFrogCanvas();
+                renderDotArray();
+            } else if (tabId.includes('lcm')) {
+                document.getElementById('sec-lcm').classList.remove('hidden');
+                resetLCM();
+            } else if (tabId.includes('hcf')) {
+                document.getElementById('sec-hcf').classList.remove('hidden');
+                calculateNewHCF();
+            } else if (tabId.includes('game')) {
+                document.getElementById('sec-game').classList.remove('hidden');
+                generateQuiz();
+            }
+        }
+
+        function toggleTeacherMode() {
+            snd.boing(1.1);
+            isTeacherMode = !isTeacherMode;
+            if (isTeacherMode) {
+                document.body.classList.add('smartboard-mode');
+                document.getElementById('teacherText').textContent = 'சாதாரண எழுத்து';
+            } else {
+                document.body.classList.remove('smartboard-mode');
+                document.getElementById('teacherText').textContent = 'பெரிய எழுத்து';
+            }
+        }
+
+        /* MODULE 1 - MULTIPLICATION */
+        let multState = { step: 2, count: 5, currentAnimStep: 0, timer: null, isRunning: false };
+
+        function setMultStep(val) {
+            snd.boing(1.1);
+            multState.step = val;
+            document.querySelectorAll('.step-btn').forEach(b => {
+                b.classList.remove('bg-emerald-600', 'text-white', 'shadow-md');
+                b.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            document.getElementById(`step-btn-${val}`).classList.add('bg-emerald-600', 'text-white', 'shadow-md');
+            resetMultAnim();
+        }
+
+        function onMultCountChange() {
+            multState.count = parseInt(document.getElementById('multCountRange').value);
+            resetMultAnim();
+        }
+
+        function resetMultAnim() {
+            pauseMultAnim();
+            multState.currentAnimStep = 0;
+            updateMultUI();
+        }
+
+        function updateMultUI() {
+            const total = multState.step * multState.count;
+            document.getElementById('multCountVal').textContent = `${multState.count} முறை`;
+            document.getElementById('lblStep').textContent = multState.step;
+            document.getElementById('multEquationBadge').textContent = `${multState.step} × ${multState.count} = ${total}`;
+
+            let seriesArr = Array(multState.count).fill(multState.step);
+            document.getElementById('multAddSeries').textContent = `${seriesArr.join(' + ')} = ${total}`;
+
+            drawFrogCanvas();
+            renderDotArray();
+        }
+
+        function playMultAnim() {
+            if (multState.isRunning) return;
+            multState.isRunning = true;
+            const speed = parseInt(document.getElementById('multSpeedRange').value);
+
+            multState.timer = setInterval(() => {
+                if (multState.currentAnimStep < multState.count) {
+                    multState.currentAnimStep++;
+                    snd.boing(0.9 + multState.currentAnimStep * 0.05);
+                    drawFrogCanvas();
+                } else {
+                    pauseMultAnim();
+                    snd.win();
+                    confetti({ particleCount: 30, spread: 50, origin: { y: 0.7 } });
+                }
+            }, speed);
+        }
+
+        function pauseMultAnim() {
+            if (multState.timer) clearInterval(multState.timer);
+            multState.timer = null;
+            multState.isRunning = false;
+        }
+
+        function stepMultAnim() {
+            pauseMultAnim();
+            if (multState.currentAnimStep < multState.count) {
+                multState.currentAnimStep++;
+                snd.boing(0.9 + multState.currentAnimStep * 0.05);
+                drawFrogCanvas();
+            } else {
+                snd.win();
+            }
+        }
+
+        function drawFrogCanvas() {
+            const canvas = document.getElementById('frogCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(rect.width, 600) * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+            const maxVal = Math.max(multState.step * multState.count + 2, 12);
+
+            ctx.clearRect(0, 0, width, height);
+
+            const lineY = height - 40;
+            const startX = 35;
+            const endX = width - 35;
+            const stepPx = (endX - startX) / maxVal;
+
+            ctx.beginPath();
+            ctx.moveTo(startX, lineY);
+            ctx.lineTo(endX, lineY);
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            for (let i = 0; i <= maxVal; i++) {
+                const x = startX + i * stepPx;
+                ctx.beginPath();
+                ctx.moveTo(x, lineY - 5);
+                ctx.lineTo(x, lineY + 5);
+                ctx.strokeStyle = '#047857';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 12px Mukta Malar';
+                ctx.textAlign = 'center';
+                ctx.fillText(i, x, lineY + 22);
+            }
+
+            for (let j = 0; j < multState.currentAnimStep; j++) {
+                const x1 = startX + (j * multState.step) * stepPx;
+                const x2 = startX + ((j + 1) * multState.step) * stepPx;
+                const midX = (x1 + x2) / 2;
+
+                ctx.beginPath();
+                ctx.moveTo(x1, lineY - 6);
+                ctx.quadraticCurveTo(midX, lineY - 65, x2, lineY - 6);
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(x2, lineY - 6, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#0284c7';
+                ctx.fill();
+            }
+
+            const frogX = startX + (multState.currentAnimStep * multState.step) * stepPx;
+            ctx.font = '32px serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🐸', frogX, lineY - 12);
+        }
+
+        function renderDotArray() {
+            const grid = document.getElementById('dotArrayGrid');
+            grid.innerHTML = '';
+            for (let r = 0; r < multState.step; r++) {
+                const row = document.createElement('div');
+                row.className = 'flex gap-1.5 justify-center';
+                for (let c = 0; c < multState.count; c++) {
+                    const dot = document.createElement('span');
+                    const isActive = c < multState.currentAnimStep;
+                    dot.className = `w-4 h-4 rounded-full border border-amber-500 transition ${isActive ? 'bg-amber-500 scale-110 shadow-sm' : 'bg-white'}`;
+                    row.appendChild(dot);
+                }
+                grid.appendChild(row);
+            }
+        }
+
+        /* MODULE 2 - LCM */
+        let lcmState = {
+            step1: 3, step2: 4,
+            pos1: 0, pos2: 0,
+            list1: [], list2: [], commonList: [],
+            timer: null, isRunning: false, maxRange: 45
+        };
+
+        function resetLCM() {
+            pauseLCMRace();
+            lcmState.step1 = parseInt(document.getElementById('lcmStep1').value);
+            lcmState.step2 = parseInt(document.getElementById('lcmStep2').value);
+            
+            const firstLCM = lcm(lcmState.step1, lcmState.step2);
+            lcmState.maxRange = Math.min(firstLCM * 3.5, 60);
+
+            lcmState.pos1 = 0;
+            lcmState.pos2 = 0;
+            lcmState.list1 = [];
+            lcmState.list2 = [];
+            lcmState.commonList = [];
+
+            document.getElementById('lcmFinalBadge').classList.add('hidden');
+            document.getElementById('lcmComparisonBox').classList.add('hidden');
+            document.getElementById('lcmInstructionText').textContent = 'இரு தவளைகளும் மெதுவாகத் தாவுகின்றன. அவை சந்திக்கும் எண்களைக் கவனியுங்கள்!';
+
+            updateLCMPills();
+            drawLCMCanvas();
+        }
+
+        function startLCMRace() {
+            if (lcmState.isRunning) return;
+            lcmState.isRunning = true;
+            const speed = parseInt(document.getElementById('lcmSpeedRange').value);
+            lcmState.timer = setInterval(() => { stepLCMRaceInternal(); }, speed);
+        }
+
+        function pauseLCMRace() {
+            if (lcmState.timer) clearInterval(lcmState.timer);
+            lcmState.timer = null;
+            lcmState.isRunning = false;
+        }
+
+        function stepLCMRace() {
+            pauseLCMRace();
+            stepLCMRaceInternal();
+        }
+
+        function stepLCMRaceInternal() {
+            const s1 = lcmState.step1;
+            const s2 = lcmState.step2;
+
+            if (lcmState.pos1 <= lcmState.pos2 && lcmState.pos1 < lcmState.maxRange) {
+                lcmState.pos1 += s1;
+                lcmState.list1.push(lcmState.pos1);
+                snd.boing(0.9);
+            } else if (lcmState.pos2 < lcmState.pos1 && lcmState.pos2 < lcmState.maxRange) {
+                lcmState.pos2 += s2;
+                lcmState.list2.push(lcmState.pos2);
+                snd.boing(1.1);
+            } else {
+                pauseLCMRace();
+                finishLCMDiscovery();
+                return;
+            }
+
+            if (lcmState.list1.includes(lcmState.pos1) && lcmState.list2.includes(lcmState.pos1) && !lcmState.commonList.includes(lcmState.pos1)) {
+                lcmState.commonList.push(lcmState.pos1);
+                snd.ding();
+            } else if (lcmState.list1.includes(lcmState.pos2) && lcmState.list2.includes(lcmState.pos2) && !lcmState.commonList.includes(lcmState.pos2)) {
+                lcmState.commonList.push(lcmState.pos2);
+                snd.ding();
+            }
+
+            updateLCMPills();
+            drawLCMCanvas();
+
+            if (lcmState.pos1 >= lcmState.maxRange && lcmState.pos2 >= lcmState.maxRange) {
+                pauseLCMRace();
+                finishLCMDiscovery();
+            }
+        }
+
+        function finishLCMDiscovery() {
+            if (lcmState.commonList.length > 0) {
+                const smallestLCM = Math.min(...lcmState.commonList);
+                
+                document.getElementById('lcmFinalBadge').textContent = `மீச்சிறு பொது மடங்கு (LCM) = ${smallestLCM} ⭐`;
+                document.getElementById('lcmFinalBadge').classList.remove('hidden');
+
+                const summaryText = `பொது மடங்குகள் (Common Multiples): ${lcmState.commonList.join(', ')}`;
+                const smallestText = `🎯 இவற்றில் மிகச் சிறிய (முதலாவது) எண் = ${smallestLCM}. இதையே மீச்சிறு பொது மடங்கு (LCM) என்கிறோம்!`;
+
+                document.getElementById('lcmCommonSummaryText').textContent = summaryText;
+                document.getElementById('lcmSmallestSummaryText').textContent = smallestText;
+                document.getElementById('lcmComparisonBox').classList.remove('hidden');
+
+                snd.win();
+                confetti({ particleCount: 50, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function updateLCMPills() {
+            const p1 = document.getElementById('lcmPills1');
+            const p2 = document.getElementById('lcmPills2');
+            const pC = document.getElementById('lcmCommonPills');
+
+            p1.innerHTML = lcmState.list1.map(v => `<span class="bg-emerald-600 text-white font-bold px-2 py-0.5 rounded-lg text-xs">${v}</span>`).join('');
+            p2.innerHTML = lcmState.list2.map(v => `<span class="bg-pink-600 text-white font-bold px-2 py-0.5 rounded-lg text-xs">${v}</span>`).join('');
+
+            pC.innerHTML = lcmState.commonList.map((v, idx) => {
+                const isFirst = idx === 0;
+                return `<span class="${isFirst ? 'bg-amber-500 ring-2 ring-amber-300 font-black scale-110' : 'bg-indigo-600'} text-white px-2.5 py-0.5 rounded-lg text-xs flex items-center gap-1">${v} ${isFirst ? '🏆' : '🚩'}</span>`;
+            }).join('');
+        }
+
+        function drawLCMCanvas() {
+            const canvas = document.getElementById('lcmCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(rect.width, 750) * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const width = canvas.width / window.devicePixelRatio;
+            const height = canvas.height / window.devicePixelRatio;
+            const maxVal = lcmState.maxRange + 2;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const startX = 35;
+            const endX = width - 35;
+            const stepPx = (endX - startX) / maxVal;
+            const lineY = height - 45;
+
+            ctx.beginPath();
+            ctx.moveTo(startX, lineY);
+            ctx.lineTo(endX, lineY);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            for (let i = 0; i <= maxVal; i++) {
+                const x = startX + i * stepPx;
+                ctx.beginPath();
+                ctx.moveTo(x, lineY - 4);
+                ctx.lineTo(x, lineY + 4);
+                ctx.strokeStyle = '#64748b';
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 11px Mukta Malar';
+                ctx.textAlign = 'center';
+                ctx.fillText(i, x, lineY + 20);
+            }
+
+            lcmState.list1.forEach((val, i) => {
+                const prevVal = i === 0 ? 0 : lcmState.list1[i - 1];
+                const x1 = startX + prevVal * stepPx;
+                const x2 = startX + val * stepPx;
+                ctx.beginPath();
+                ctx.moveTo(x1, lineY - 8);
+                ctx.quadraticCurveTo((x1 + x2) / 2, lineY - 85, x2, lineY - 8);
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            });
+
+            lcmState.list2.forEach((val, i) => {
+                const prevVal = i === 0 ? 0 : lcmState.list2[i - 1];
+                const x1 = startX + prevVal * stepPx;
+                const x2 = startX + val * stepPx;
+                ctx.beginPath();
+                ctx.moveTo(x1, lineY - 8);
+                ctx.quadraticCurveTo((x1 + x2) / 2, lineY - 50, x2, lineY - 8);
+                ctx.strokeStyle = '#ec4899';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            });
+
+            lcmState.commonList.forEach((cVal, idx) => {
+                const x = startX + cVal * stepPx;
+                const isFirst = idx === 0;
+
+                ctx.beginPath();
+                ctx.arc(x, lineY - 8, isFirst ? 8 : 6, 0, Math.PI * 2);
+                ctx.fillStyle = isFirst ? '#f59e0b' : '#3b82f6';
+                ctx.fill();
+
+                ctx.font = isFirst ? '22px serif' : '16px serif';
+                ctx.fillText(isFirst ? '🏆' : '🚩', x, lineY - 95);
+
+                ctx.font = 'bold 11px Mukta Malar';
+                ctx.fillStyle = isFirst ? '#fbbf24' : '#60a5fa';
+                ctx.fillText(isFirst ? `மீ.சி.ம (${cVal})` : `பொது (${cVal})`, x, lineY - 110);
+            });
+
+            const frog1X = startX + lcmState.pos1 * stepPx;
+            ctx.font = '26px serif';
+            ctx.fillText('🐸', frog1X, lineY - 18);
+
+            const frog2X = startX + lcmState.pos2 * stepPx;
+            ctx.fillText('🔴', frog2X, lineY - 5);
+        }
+
+        /* MODULE 3 - HCF DISCOVERY MODULE */
+        let hcfNewState = {
+            n1: 12,
+            n2: 18,
+            factors1: [],
+            factors2: [],
+            commonFactors: [],
+            finalHCF: 6,
+            commonRevealed: false,
+            hcfRevealed: false
+        };
+
+        function setHcfPreset(num1, num2) {
+            snd.boing(1.1);
+            document.getElementById('hcfInput1').value = num1;
+            document.getElementById('hcfInput2').value = num2;
+            calculateNewHCF();
+        }
+
+        function resetHcfModule() {
+            snd.boing(1.0);
+            calculateNewHCF();
+        }
+
+        function calculateNewHCF() {
+            snd.ding();
+            const val1 = Math.max(1, Math.min(100, parseInt(document.getElementById('hcfInput1').value) || 12));
+            const val2 = Math.max(1, Math.min(100, parseInt(document.getElementById('hcfInput2').value) || 18));
+
+            hcfNewState.n1 = val1;
+            hcfNewState.n2 = val2;
+
+            hcfNewState.factors1 = [];
+            for (let i = 1; i <= val1; i++) {
+                if (val1 % i === 0) hcfNewState.factors1.push(i);
+            }
+
+            hcfNewState.factors2 = [];
+            for (let i = 1; i <= val2; i++) {
+                if (val2 % i === 0) hcfNewState.factors2.push(i);
+            }
+
+            hcfNewState.commonFactors = hcfNewState.factors1.filter(f => hcfNewState.factors2.includes(f));
+            hcfNewState.finalHCF = Math.max(...hcfNewState.commonFactors);
+
+            hcfNewState.commonRevealed = false;
+            hcfNewState.hcfRevealed = false;
+
+            document.getElementById('hcfTitle1').textContent = `எண் ${val1}-ன் வகுத்திகள்:`;
+            document.getElementById('hcfTitle2').textContent = `எண் ${val2}-ன் வகுத்திகள்:`;
+            document.getElementById('hcfCount1').textContent = `${hcfNewState.factors1.length} வகுத்திகள்`;
+            document.getElementById('hcfCount2').textContent = `${hcfNewState.factors2.length} வகுத்திகள்`;
+
+            document.getElementById('hcfGuideBanner').textContent = `படி 1: எண் ${val1} மற்றும் ${val2} ஆகியவற்றின் வகுத்திகள் தயாராக உள்ளன. படி 2-க்குச் செல்லுக!`;
+
+            renderStep1FactorCards();
+
+            document.getElementById('commonFactorsList').innerHTML = `<span class="text-slate-400 italic text-xs">பொது வகுத்திகளைக் காண 'பொது வகுத்திகளைக் கண்டுபிடி!' பொத்தானைக் சொடுக்குக...</span>`;
+            
+            const btnRevealHCF = document.getElementById('btnRevealHCF');
+            btnRevealHCF.disabled = true;
+            btnRevealHCF.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const hcfCard = document.getElementById('hcfCelebrationCard');
+            hcfCard.classList.add('hidden', 'opacity-0', 'scale-95');
+        }
+
+        function renderStep1FactorCards() {
+            const container1 = document.getElementById('hcfCardsContainer1');
+            const container2 = document.getElementById('hcfCardsContainer2');
+
+            container1.innerHTML = '';
+            container2.innerHTML = '';
+
+            hcfNewState.factors1.forEach((factor, idx) => {
+                const badge = document.createElement('div');
+                badge.className = 'pop-card bg-amber-500 hover:bg-amber-600 text-white font-black text-sm px-3.5 py-1.5 rounded-xl shadow border border-amber-300 flex items-center gap-1 cursor-pointer';
+                badge.style.animationDelay = `${idx * 0.05}s`;
+                badge.innerHTML = `<span>${factor}</span>`;
+                container1.appendChild(badge);
+            });
+
+            hcfNewState.factors2.forEach((factor, idx) => {
+                const badge = document.createElement('div');
+                badge.className = 'pop-card bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm px-3.5 py-1.5 rounded-xl shadow border border-indigo-300 flex items-center gap-1 cursor-pointer';
+                badge.style.animationDelay = `${idx * 0.05}s`;
+                badge.innerHTML = `<span>${factor}</span>`;
+                container2.appendChild(badge);
+            });
+        }
+
+        function revealCommonFactors() {
+            if (hcfNewState.commonRevealed) return;
+            hcfNewState.commonRevealed = true;
+            snd.ding();
+
+            const container = document.getElementById('commonFactorsList');
+            container.innerHTML = '';
+
+            hcfNewState.commonFactors.forEach((factor, idx) => {
+                const badge = document.createElement('div');
+                badge.className = `pop-card bg-emerald-600 text-white font-black text-base px-4 py-1.5 rounded-2xl shadow-md border-2 border-emerald-300 flex items-center gap-1.5`;
+                badge.style.animationDelay = `${idx * 0.1}s`;
+                badge.innerHTML = `<span>${factor}</span> <span>⭐</span>`;
+                container.appendChild(badge);
+            });
+
+            document.getElementById('hcfGuideBanner').textContent = `படி 2: பொதுவான வகுத்திகள் பெறப்பட்டன! இப்போது அவற்றில் மிகப்பெரிய எண்ணைக் கண்டுபிடிக்கலாம்!`;
+
+            const btnHCF = document.getElementById('btnRevealHCF');
+            btnHCF.disabled = false;
+            btnHCF.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnHCF.classList.add('animate-bounce');
+        }
+
+        function revealFinalHCF() {
+            if (!hcfNewState.commonRevealed) return;
+            hcfNewState.hcfRevealed = true;
+            
+            snd.win();
+
+            const hcfCard = document.getElementById('hcfCelebrationCard');
+            document.getElementById('hcfValueDisplay').textContent = hcfNewState.finalHCF;
+            document.getElementById('hcfExplanationText').textContent = `எண் ${hcfNewState.n1} மற்றும் ${hcfNewState.n2} ஆகிய இரு எண்களையும் மீதியின்றி வகுக்கும் மிகப்பெரிய பொது வகுத்தி (HCF) = ${hcfNewState.finalHCF} ஆகும்!`;
+
+            hcfCard.classList.remove('hidden');
+            setTimeout(() => {
+                hcfCard.classList.remove('opacity-0', 'scale-95');
+                hcfCard.classList.add('opacity-100', 'scale-100');
+            }, 50);
+
+            document.getElementById('hcfGuideBanner').textContent = `🎉 அற்புதம்! மீப்பெரு பொது வகுத்தி (HCF = ${hcfNewState.finalHCF}) வெற்றிகரமாகக் கண்டறியப்பட்டது!`;
+
+            triggerChocolatesConfetti();
+        }
+
+        function triggerChocolatesConfetti() {
+            snd.win();
+            confetti({
+                particleCount: 40,
+                spread: 80,
+                origin: { y: 0.6 },
+                shapes: ['circle'],
+                scalar: 1.3,
+                colors: ['#78350f', '#f59e0b', '#ec4899', '#10b981']
+            });
+
+            try {
+                confetti({
+                    particleCount: 25,
+                    spread: 100,
+                    origin: { y: 0.65 },
+                    shapes: ['square'],
+                    scalar: 2,
+                    colors: ['#ffffff']
+                });
+            } catch(e){}
+        }
+
+        function triggerFlowersConfetti() {
+            snd.win();
+            confetti({
+                particleCount: 50,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#f43f5e', '#ec4899', '#a855f7', '#3b82f6', '#f59e0b']
+            });
+        }
+
+        /* MODULE 4 - QUIZ GAME WITH STEP-BY-STEP EXPLANATIONS */
+        let gameState = { score: 0, streak: 0, currentQ: null };
+
+        function generateQuiz() {
+            const pool = [
+                {
+                    q: '3 × 4 = ?',
+                    h: '3-ன் 4 முறை மடங்கு என்ன?',
+                    ans: 12,
+                    opts: [10, 12, 14, 9],
+                    explanation: [
+                        '1️⃣ தவளை ஒரு முறை தாவினால் = 3',
+                        '2️⃣ இரண்டு முறை தாவினால் = 3 + 3 = 6',
+                        '3️⃣ மூன்று முறை தாவினால் = 6 + 3 = 9',
+                        '4️⃣ நான்கு முறை தாவினால் = 9 + 3 = 12',
+                        '💡 எனவே, 3 × 4 = 12 ஆகும்.'
+                    ]
+                },
+                {
+                    q: '2 மற்றும் 3-ன் மீ.சி.ம (LCM)?',
+                    h: 'இரண்டிலும் வரும் மிகச் சிறிய பொது மடங்கு!',
+                    ans: 6,
+                    opts: [5, 6, 8, 12],
+                    explanation: [
+                        '1️⃣ 2-ன் மடங்குகள்: 2, 4, 6, 8, 10, 12...',
+                        '2️⃣ 3-ன் மடங்குகள்: 3, 6, 9, 12, 15...',
+                        '3️⃣ இரண்டுக்கும் பொதுவான மடங்குகள்: 6, 12...',
+                        '💡 பொது மடங்குகளில் மிகச் சிறியது (முதல் மடங்கு) = 6.'
+                    ]
+                },
+                {
+                    q: '12 மற்றும் 18-ன் மீ.பெ.வ (HCF)?',
+                    h: 'இரு எண்களையும் மீதியின்றி வகுக்கும் மிகப்பெரிய வகுத்தி!',
+                    ans: 6,
+                    opts: [3, 4, 6, 12],
+                    explanation: [
+                        '1️⃣ 12-ன் வகுத்திகள் (காரணிகள்): 1, 2, 3, 4, 6, 12',
+                        '2️⃣ 18-ன் வகுத்திகள் (காரணிகள்): 1, 2, 3, 6, 9, 18',
+                        '3️⃣ பொதுவான வகுத்திகள்: 1, 2, 3, 6',
+                        '💡 பொது வகுத்திகளில் மிகப் பெரியது = 6.'
+                    ]
+                },
+                {
+                    q: '3 மற்றும் 4-ன் மீ.சி.ம (LCM)?',
+                    h: 'மீச்சிறு பொது மடங்கு',
+                    ans: 12,
+                    opts: [12, 24, 18, 16],
+                    explanation: [
+                        '1️⃣ 3-ன் மடங்குகள்: 3, 6, 9, 12, 15, 18...',
+                        '2️⃣ 4-ன் மடங்குகள்: 4, 8, 12, 16, 20...',
+                        '3️⃣ இரண்டு தவளைகளும் முதன்முதலில் சந்திக்கும் இடம் = 12',
+                        '💡 எனவே, 3 மற்றும் 4-ன் மீ.சி.ம = 12.'
+                    ]
+                },
+                {
+                    q: '8 மற்றும் 12-ன் மீ.பெ.வ (HCF)?',
+                    h: 'மிகப்பெரிய பொது வகுத்தி',
+                    ans: 4,
+                    opts: [2, 4, 6, 8],
+                    explanation: [
+                        '1️⃣ 8-ன் வகுத்திகள்: 1, 2, 4, 8',
+                        '2️⃣ 12-ன் வகுத்திகள்: 1, 2, 3, 4, 6, 12',
+                        '3️⃣ பொதுவான வகுத்திகள்: 1, 2, 4',
+                        '💡 அவற்றில் மிகப்பெரிய பொது வகுத்தி = 4.'
+                    ]
+                },
+                {
+                    q: '15 மற்றும் 25-ன் மீ.பெ.வ (HCF)?',
+                    h: 'இரு எண்களுக்கும் பொதுவான வகுத்தி',
+                    ans: 5,
+                    opts: [3, 5, 10, 15],
+                    explanation: [
+                        '1️⃣ 15-ன் வகுத்திகள்: 1, 3, 5, 15',
+                        '2️⃣ 25-ன் வகுத்திகள்: 1, 5, 25',
+                        '3️⃣ பொதுவான வகுத்திகள்: 1, 5',
+                        '💡 இவற்றில் மிகப் பெரிய எண் = 5.'
+                    ]
+                }
+            ];
+
+            const q = pool[Math.floor(Math.random() * pool.length)];
+            gameState.currentQ = q;
+
+            document.getElementById('quizQuestion').textContent = q.q;
+            document.getElementById('quizHint').textContent = q.h;
+
+            const grid = document.getElementById('quizOptions');
+            grid.innerHTML = '';
+            
+            const alertBox = document.getElementById('quizAlert');
+            alertBox.classList.add('hidden');
+
+            q.opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-opt-btn bg-white hover:bg-purple-100 text-purple-950 font-black text-xl py-4 rounded-2xl border-2 border-purple-200 shadow-md active:scale-95 transition';
+                btn.textContent = opt;
+                btn.onclick = () => checkQuiz(opt, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkQuiz(selected, clickedBtn) {
+            const q = gameState.currentQ;
+            const alertBox = document.getElementById('quizAlert');
+            const alertTitle = document.getElementById('quizAlertTitle');
+            const alertReason = document.getElementById('quizAlertReason');
+
+            // Disable buttons after answer choice
+            document.querySelectorAll('.quiz-opt-btn').forEach(b => b.disabled = true);
+
+            if (selected === q.ans) {
+                snd.win();
+                gameState.score += 10;
+                gameState.streak += 1;
+                
+                clickedBtn.classList.remove('bg-white', 'border-purple-200');
+                clickedBtn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+
+                alertBox.className = 'text-left rounded-2xl p-4 bg-emerald-50 text-emerald-950 border-2 border-emerald-300 shadow-md space-y-2';
+                alertTitle.className = 'font-black text-base md:text-lg text-emerald-900 flex items-center gap-2';
+                alertTitle.innerHTML = `<span>🎉 சரியான விடை! அற்புதம்! (${selected})</span>`;
+
+                alertReason.innerHTML = q.explanation.map(step => `<p class="font-bold">${step}</p>`).join('');
+
+                confetti({ particleCount: 35, spread: 60, origin: { y: 0.8 } });
+            } else {
+                snd.wrong();
+                gameState.streak = 0;
+
+                clickedBtn.classList.remove('bg-white', 'border-purple-200');
+                clickedBtn.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+
+                // Highlight correct button
+                document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+                    if (parseInt(b.textContent) === q.ans) {
+                        b.classList.remove('bg-white');
+                        b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-black');
+                    }
+                });
+
+                alertBox.className = 'text-left rounded-2xl p-4 bg-amber-50 text-amber-950 border-2 border-amber-300 shadow-md space-y-2';
+                alertTitle.className = 'font-black text-base md:text-lg text-amber-900 flex items-center gap-2';
+                alertTitle.innerHTML = `<span>❌ தவறு! (நீங்கள் தேர்ந்தெடுத்தது: ${selected})</span><br><span class="text-xs bg-amber-200 text-amber-950 px-2 py-0.5 rounded-lg">சரியான விடை: ${q.ans}</span>`;
+
+                let explanationHTML = `<p class="font-black text-amber-900 text-xs md:text-sm underline mb-1">💡 இது எவ்வாறு கணக்கிடப்படுகிறது? (விளக்கம்):</p>`;
+                explanationHTML += q.explanation.map(step => `<p class="text-xs md:text-sm font-semibold text-slate-800">${step}</p>`).join('');
+                
+                alertReason.innerHTML = explanationHTML;
+            }
+
+            document.getElementById('starCount').textContent = gameState.score;
+            document.getElementById('streakCount').textContent = gameState.streak;
+
+            alertBox.classList.remove('hidden');
+        }
+
+        function initServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                const sw = `
+                    self.addEventListener('install', e => e.waitUntil(caches.open('tamil-math-v7').then(c => c.addAll(['./']))));
+                    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+                `;
+                const blob = new Blob([sw], { type: 'text/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('pwaBtn').classList.remove('hidden');
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt = null;
+            }
+        }
+
+        window.onload = function() {
+            initServiceWorker();
+            updateMultUI();
+            calculateNewHCF();
+            
+            window.addEventListener('resize', () => {
+                drawFrogCanvas();
+                drawLCMCanvas();
+            });
+        };
+    </script>
+</body>
+</html>
