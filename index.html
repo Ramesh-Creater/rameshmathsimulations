@@ -796,7 +796,7 @@
      *    and fill in the title, description, tag, file, and icon name.
      *
      * Available built-in icon keys:
-     *   'addition', 'heat', 'geometry', 'fractions', 'graph', 'physics', 'default'
+     *   'addition', 'heat', 'lcm', 'geometry', 'fractions', 'graph', 'physics', 'default'
      *   (You may also pass raw inline '<svg>...</svg>' markup as the icon value.)
      * =========================================================================
      */
@@ -814,6 +814,13 @@
         tag: "Science / STEM",
         file: "heattransfer.html",
         icon: "heat"
+      },
+      {
+        title: "Least Common Multiple (LCM)",
+        description: "Explore multiples and find the least common multiple interactively",
+        tag: "Mathematics",
+        file: "lcm.html",
+        icon: "lcm"
       }
 
       /*
@@ -854,6 +861,15 @@
           <path d="M21 20c0-2.5 2.5-3.5 2.5-6S21 10.5 21 8"/>
           <path d="M4.5 24h19" stroke-width="2.2"/>
           <path d="M14 4.5l1.8 1.8M14 4.5l-1.8 1.8"/>
+        </svg>
+      `,
+      // Least Common Multiple (two jump patterns meeting on a number line)
+      lcm: `
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 22h21"/>
+          <path d="M5 22Q9.5 2 14 22Q18.5 2 23 22" stroke-dasharray="2.5 2.5"/>
+          <path d="M5 22Q8 11 11 22Q14 11 17 22Q20 11 23 22"/>
+          <circle cx="23" cy="22" r="2.2" fill="currentColor"/>
         </svg>
       `,
       // Geometry (triangle & compass angle)
