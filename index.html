@@ -53,7 +53,7 @@
       <div class="flex flex-wrap items-center gap-2 md:gap-3">
         <nav aria-label="Simulation Modules" class="flex flex-wrap items-center gap-2">
           <!-- Label 1: LCM & HCF -->
-          <a href="lcm-hcf.html"
+          <a href="lcm.html"
              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm md:text-base shadow-md transition flex items-center gap-1.5">
             <span>🐸</span>
             <span>LCM &amp; HCF</span>
@@ -133,7 +133,7 @@
         accentBorder: "border-emerald-500",
         btnColor: "bg-emerald-600 hover:bg-emerald-700 text-white",
         icon: "🐸",
-        file: "lcm-hcf.html",
+        file: "lcm.html",
         description: "Interactive frog-hop number line for multiplication, common multiples (LCM), factor discovery (HCF), and reward quizzes."
       },
       {
@@ -256,8 +256,8 @@
 
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
         const swCode = `
-          const CACHE_NAME = 'ramesh-math-sims-v2';
-          const ASSETS = ['./', './index.html', './lcm-hcf.html', './heattransfer.html', './magnetism.html'];
+          const CACHE_NAME = 'ramesh-math-sims-v3';
+          const ASSETS = ['./', './index.html', './lcm.html', './heattransfer.html', './magnetism.html'];
           self.addEventListener('install', event => {
             event.waitUntil(
               caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {})
